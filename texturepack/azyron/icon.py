@@ -36,11 +36,11 @@ def pack_icon(size: int = 128) -> Canvas:
 
     sword = get("diamond_sword").first()
     big = sword.im.resize((sword.w * 4, sword.h * 4), Image.NEAREST)
-    c.im.alpha_composite(big, (-2, -2))
+    c.im.alpha_composite(big, (0, 0))
     c.px = c.im.load()
 
-    pearl = get("ender_pearl").first().im.resize((24, 24), Image.NEAREST)
-    c.im.alpha_composite(pearl, (38, 40))
+    pearl = get("ender_pearl").first().im.resize((22, 22), Image.NEAREST)
+    c.im.alpha_composite(pearl, (40, 41))
     c.px = c.im.load()
 
     c.rect(0, 0, base - 1, base - 1, hx("#D9B845"), fill=False)

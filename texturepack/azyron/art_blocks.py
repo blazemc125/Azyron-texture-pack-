@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 import random
+import zlib
 
 from .canvas import Canvas, RGBA, mix, shade, hx, wave, pulse
 from .palettes import (
@@ -18,6 +19,11 @@ from .palettes import (
 from .registry import add
 
 SECRET = 0x5EED
+
+
+def stable_seed(text: str) -> int:
+    """Deterministic seed: Python's str hash is salted per process, so builds would differ."""
+    return zlib.crc32(text.encode())
 
 
 def ramp(colors: list[RGBA], v: float) -> RGBA:
@@ -78,7 +84,7 @@ ORE_SITES: dict[str, list[tuple[int, int]]] = {}
 
 def _sites(key: str, count: int) -> list[tuple[int, int]]:
     if key not in ORE_SITES:
-        rnd = random.Random(SECRET ^ hash(key) % 65536)
+        rnd = random.Random(SECRET ^ stable_seed(key))
         pts = []
         tries = 0
         while len(pts) < count and tries < 400:
@@ -92,7 +98,7 @@ def _sites(key: str, count: int) -> list[tuple[int, int]]:
 
 def _ore_cells(key: str, count: int) -> list[list[tuple[int, int]]]:
     """Small gem clusters: a 2x2 core with one or two satellites."""
-    rnd = random.Random((hash(key) & 0xFFFF) ^ 0xABCD)
+    rnd = random.Random(stable_seed(key) ^ 0xABCD)
     out = []
     for (bx, by) in _sites(key, count):
         cells = [(bx, by), (bx + 1, by), (bx, by + 1)]
@@ -148,7 +154,7 @@ def _ore(key: str, mineral: str, base: dict[str, RGBA], seed: int, count: int = 
 def _wool(color_name: str):
     col = WOOL[color_name]
     s = wool_shades(col)
-    rnd = random.Random(hash(color_name) & 0xFFFF)
+    rnd = random.Random(stable_seed(color_name))
 
     def draw(c: Canvas, t: float) -> None:
         # woven base: alternating warp/weft
