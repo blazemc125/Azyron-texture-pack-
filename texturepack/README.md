@@ -38,7 +38,7 @@ so 1.21, 1.21.4, 1.21.8, 1.21.11 and 26.x all accept it.
 
 ## What is inside
 
-**467 textures, 155 of them animated** (Java; Bedrock ships 366 textures with 50 flipbook
+**467 textures, 153 of them animated** (Java; Bedrock ships 366 textures with 50 flipbook
 animations, see the platform notes below).
 
 ### Tools — animated, short swords
@@ -101,7 +101,8 @@ note, bubble, glint, end rod, glow and shadow.
 - Custom hotbar, hotbar selection, off-hand slots, XP bar, heart set (23 states: normal, half,
   blinking, poisoned, withered, frozen, absorbing, hardcore, vehicle), hunger set, armour set,
   air bubbles, and a slim PvP crosshair with the attack indicator.
-- A legacy `gui/icons.png` sheet is included for 1.20.1-and-older clients.
+- The pack targets 1.21+ (the HUD moved to `gui/sprites/` in 1.20.2); the old `icons.png`
+  sheet is deliberately not shipped, so it cannot misalign on legacy clients.
 
 ## Platform notes (deliberate, not accidental)
 
@@ -117,7 +118,28 @@ These are hard limits of the two platforms; the pack does what each one supports
 | Transparent containers | yes, full | panel textures made translucent (`dialog_background_opaque`), HUD restyled |
 | Custom crosshair | yes | vanilla (Bedrock's crosshair lives inside a shared `gui/icons.png` sheet; overwriting it would remove other icons) |
 
-Java's `CLAMP`/mipmap behaviour is unchanged, no shaders or mods are required.
+No shaders and no mods are required; vanilla mipmap and clamp behaviour is unchanged.
+
+## What was tested before shipping
+
+`texturepack/azyron/verify.py` runs on every build and fails the build on any problem:
+
+- both archives open and pass a CRC test; `pack.mcmeta` / `manifest.json` parse, and the
+  format fields (`pack_format`, `supported_formats`, `min_format`, `max_format`) are present;
+- every `.png.mcmeta` has a matching PNG whose height is an exact multiple of the frame size,
+  at least two frames, and no frame index past the strip;
+- every Bedrock `flipbook_textures.json` entry points at a real strip; every animated block
+  strip is listed; item textures are all square (a tall strip there would smear);
+- the fixed-size HUD sprites are exactly the size the game expects (crosshair 15×15, hotbar
+  182×22, XP bar 182×5, hearts/hunger/armour 9×9, containers 256×256);
+- every texture a model references resolves to a file inside the pack, and the mace model has
+  a non-empty element list;
+- every registered block texture really lives under `textures/block` (this check caught five
+  plant textures that had been filed as items).
+
+Both packs were also rendered through the preview pipeline: `preview/check_transparent_inventory.png`
+shows the inventory composited over a world backdrop (slots readable, world visible), and
+`preview/*.png` are contact sheets of every generated texture.
 
 ## Performance
 

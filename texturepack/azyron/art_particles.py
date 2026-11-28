@@ -38,12 +38,12 @@ def _cross(size: int, arm: int, colour: RGBA, thickness: int = 1) -> Canvas:
 # Critical hits: a compact 4-point spark that grows then shrinks across the set.
 
 def _crit(index: int) -> Canvas:
-    c = Canvas(9, 9)
+    c = Canvas(8, 8)
     t = index / 8
     grow = math.sin(t * math.pi)
     arm = 1 + int(round(grow * 3))
     col = (250, 250, 245, 255)
-    mid = 4
+    mid = 3
     for i in range(1, arm + 1):
         fade = max(120, int(255 * (1 - i / (arm + 1))))
         c.set(mid + i, mid, (col[0], col[1], col[2], fade))
@@ -53,7 +53,8 @@ def _crit(index: int) -> Canvas:
     c.set(mid, mid, (255, 255, 255, 255))
     if grow > 0.6:
         for (dx, dy) in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
-            c.set(mid + dx, mid + dy, (255, 255, 245, 170))
+            if 0 <= mid + dx < 8 and 0 <= mid + dy < 8:
+                c.set(mid + dx, mid + dy, (255, 255, 245, 170))
     return c
 
 
@@ -252,11 +253,16 @@ def _enchanted_glint(size: int) -> Canvas:
     c = Canvas(size, size)
     for y in range(size):
         for x in range(size):
-            v = math.sin((x + y) * 0.42) + math.sin((x - y) * 0.23)
-            if v > 1.15:
-                c.set(x, y, (226, 214, 255, 150))
-            elif v > 0.75:
-                c.set(x, y, (190, 170, 240, 80))
+            v = math.sin((x + y) * 0.36) + 0.8 * math.sin((x - y) * 0.19)
+            v += 0.35 * math.sin((x * 2 + y) * 0.11)
+            if v > 1.35:
+                c.set(x, y, (238, 228, 255, 210))
+            elif v > 1.0:
+                c.set(x, y, (216, 200, 255, 150))
+            elif v > 0.6:
+                c.set(x, y, (180, 160, 235, 90))
+            elif v > 0.25:
+                c.set(x, y, (150, 130, 220, 40))
     return c
 
 
@@ -265,7 +271,7 @@ def _enchanted_glint(size: int) -> Canvas:
 
 def register_particles() -> None:
     for i in range(8):
-        add(f"generic_{i}", _crit(i), size=(9, 9), category="particle")
+        add(f"generic_{i}", _crit(i), size=(8, 8), category="particle")
     for i in range(16):
         add(f"explosion_{i}", _explosion(i), size=(64, 64), category="particle")
     for i in range(8):
@@ -285,7 +291,7 @@ def register_particles() -> None:
     add("glint", _glint(), size=(8, 8), category="particle")
     add("end_rod", _end_rod(), size=(8, 8), category="particle")
     add("glow", _glow(), size=(8, 8), category="particle")
-    add("generic", _crit(2), size=(9, 9), category="particle")
+    add("generic", _crit(2), size=(8, 8), category="particle")
 
     add("enchanted_glint_item", _enchanted_glint(64), size=(64, 64), category="misc",
         java_path="assets/minecraft/textures/misc/enchanted_glint_item.png",

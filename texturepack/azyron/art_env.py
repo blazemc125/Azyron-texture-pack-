@@ -501,7 +501,7 @@ def register_environment() -> None:
         add(f"potatoes_stage{stage}", _crop(71, stage + 4, hx("#C2A24F"), 11), frames=1, category="block")
         add(f"beetroots_stage{stage}", _crop(81, stage + 4, hx("#B33146"), 11), frames=1, category="block")
 
-    add("sun", _sun(), size=(32, 32), frames=8, frametime=6, category="environment")
+    add("sun", _sun(), size=(32, 32), frames=1, category="environment")
     add("moon_phases", _moon_phases(), size=(128, 64), frames=1, category="environment")
     add("rain", _rain(), size=(64, 64), frames=1, category="environment")
     add("snow", _snow(), size=(64, 64), frames=1, category="environment")

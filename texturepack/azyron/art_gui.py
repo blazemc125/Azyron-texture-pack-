@@ -231,9 +231,6 @@ def register_gui() -> None:
         java_path="assets/minecraft/textures/gui/sprites/hud/air_bursting.png",
         bedrock_anim=False)
 
-    # legacy sheet for 1.20.1-and-older clients (kept small: heart + hunger + crosshair)
-    add("icons", _legacy_icons(), size=(256, 256), category="gui",
-        java_path="assets/minecraft/textures/gui/icons.png", bedrock_anim=False)
 
 
 # ---------------------------------------------------------------------------
@@ -454,37 +451,4 @@ def _bubble(mode: str) -> Canvas:
     if mode == "burst":
         for (x, y) in ((0, 4), (8, 4), (4, 0), (4, 8)):
             c.set(x, y, (220, 240, 255, 160))
-    return c
-
-
-def _legacy_icons() -> Canvas:
-    """1.20.1-and-older sheet: hearts, hunger, armour, bubbles and the crosshair cell."""
-    c = Canvas(256, 256)
-    heart = _heart(hx("#E02A2A"), None)
-    heart_half = _heart(hx("#E02A2A"), "half")
-    heart_bg = _heart(None, None)
-    for i in range(10):
-        c.paste(heart_bg, 16 + i * 8, 0)
-        c.paste(heart, 16 + i * 8, 0)
-        c.paste(heart_bg, 16 + i * 8, 9)
-        c.paste(heart_half, 16 + i * 8, 9)
-        c.paste(heart_bg, 16 + i * 8, 18)
-    food = _food(hx("#C87B3E"), None)
-    food_half = _food(hx("#C87B3E"), "half")
-    food_bg = _food(None, None)
-    for i in range(10):
-        c.paste(food_bg, 16 + i * 8, 27)
-        c.paste(food, 16 + i * 8, 27)
-        c.paste(food_bg, 16 + i * 8, 36)
-        c.paste(food_half, 16 + i * 8, 36)
-        c.paste(food_bg, 16 + i * 8, 45)
-    armor = _armor(hx("#D8D8D8"), None)
-    armor_bg = _armor(None, None)
-    for i in range(10):
-        c.paste(armor_bg, 16 + i * 8, 9)
-        c.paste(armor, 16 + i * 8, 9)
-    bubble = _bubble("full")
-    for i in range(10):
-        c.paste(bubble, 16 + i * 8, 18)
-    c.paste(_crosshair(), 0, 0)
     return c

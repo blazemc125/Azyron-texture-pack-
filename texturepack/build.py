@@ -36,6 +36,32 @@ def register_all() -> None:
     art_misc.register_misc()
 
 
+def _extra_previews(sprites) -> None:
+    """Two human-checkable shots: container transparency over a world-like backdrop,
+    and the icon + 3D mace atlas + a few showcase items."""
+    from PIL import Image
+    from azyron.art_misc import mace_texture
+
+    bg = Image.new("RGBA", (512, 512), (40, 90, 60, 255))
+    for y in range(512):
+        for x in range(512):
+            bg.putpixel((x, y), (40 + ((x // 16 + y // 16) % 2) * 35,
+                                 90 + ((x // 8) % 3) * 18,
+                                 60 + ((y // 8) % 2) * 30, 255))
+    bg.alpha_composite(registry.get("inventory").first().im.resize((512, 512), Image.NEAREST))
+    bg.save(os.path.join(PREVIEW, "check_transparent_inventory.png"))
+
+    shot = Image.new("RGBA", (560, 180), (24, 26, 32, 255))
+    shot.alpha_composite(__import__("azyron.icon", fromlist=["pack_icon"]).pack_icon(160).im, (4, 8))
+    shot.alpha_composite(mace_texture().im.resize((160, 160), Image.NEAREST), (176, 8))
+    x = 344
+    for key in ("mace_icon", "diamond_sword", "ender_pearl", "trident", "totem_of_undying"):
+        im = registry.get(key).first().im.resize((32, 32), Image.NEAREST)
+        shot.alpha_composite(im, (x, 8))
+        x += 36
+    shot.save(os.path.join(PREVIEW, "check_icon_and_mace.png"))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-preview", action="store_true")
@@ -89,6 +115,7 @@ def main() -> int:
         for cat, items in by_cat.items():
             for i in range(0, len(items), 40):
                 contact_sheet(items[i:i + 40], os.path.join(PREVIEW, f"{cat}_{i // 40}.png"), scale=5)
+        _extra_previews(sprites)
         print(f"\npreview sheets written to {PREVIEW}")
 
     print(f"\nbuilt in {time.time() - t0:.1f}s -> {RELEASES}")
