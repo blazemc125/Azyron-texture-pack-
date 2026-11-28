@@ -1,0 +1,5 @@
+# generated pack trees (rebuilt by build.py) and Python caches
+generated/
+__pycache__/
+*.py[cod]
+.venv/
